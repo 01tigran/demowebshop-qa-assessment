@@ -1,0 +1,41 @@
+{
+  "user": {
+    "email": "${TEST_USER_EMAIL}",
+    "password": "${TEST_USER_PASSWORD}"
+  },
+  "products": [
+    {
+      "name": "Computing and Internet",
+      "url": "/computing-and-internet",
+      "price": 10.00,
+      "quantity": 2
+    },
+    {
+      "name": "Fiction",
+      "url": "/fiction",
+      "price": 24.00,
+      "quantity": 1
+    },
+    {
+      "name": "Fiction EX",
+      "url": "/fiction-ex",
+      "price": 24.00,
+      "quantity": 1
+    }
+  ],
+  "shipping": {
+    "firstName": "John",
+    "lastName": "Doe",
+    "email": "john.doe@example.com",
+    "country": "United States",
+    "city": "New York",
+    "address": "123 Test Street",
+    "zip": "10001",
+    "state": "New York",
+    "phone": "5551234567"
+  },
+  "checkout": {
+    "paymentMethod": "Check / Money Order",
+    "shippingMethod": "Ground"
+  }
+}

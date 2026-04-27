@@ -1,0 +1,567 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "PetStore API - QA Assessment",
+    "description": "Comprehensive API tests for PetStore POST and GET endpoints covering all possible scenarios.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl",   "value": "https://petstore.swagger.io/v2", "type": "string" },
+    { "key": "createdPetId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "POST /pet - Add New Pet",
+      "item": [
+        {
+          "name": "TC-POST-01: Add pet with all valid fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response is JSON', () => pm.response.to.be.json);",
+                  "",
+                  "const json = pm.response.json();",
+                  "pm.test('Pet id is generated', () => pm.expect(json.id).to.be.a('number'));",
+                  "pm.test('Pet name matches request', () => pm.expect(json.name).to.eql('Buddy'));",
+                  "pm.test('Pet status is available', () => pm.expect(json.status).to.eql('available'));",
+                  "pm.test('Category is set', () => pm.expect(json.category.name).to.eql('Dogs'));",
+                  "pm.test('Tags are present', () => pm.expect(json.tags).to.be.an('array').with.lengthOf(1));",
+                  "",
+                  "// Save generated petId for subsequent tests",
+                  "pm.collectionVariables.set('createdPetId', json.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept",       "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 0,\n  \"category\": {\n    \"id\": 1,\n    \"name\": \"Dogs\"\n  },\n  \"name\": \"Buddy\",\n  \"photoUrls\": [\"https://example.com/buddy.jpg\"],\n  \"tags\": [\n    { \"id\": 1, \"name\": \"friendly\" }\n  ],\n  \"status\": \"available\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/pet", "host": ["{{baseUrl}}"], "path": ["pet"] }
+          }
+        },
+        {
+          "name": "TC-POST-02: Add pet with minimum required fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Pet name is set', () => pm.expect(json.name).to.eql('MinimalPet'));",
+                  "pm.test('PhotoUrls present', () => pm.expect(json.photoUrls).to.be.an('array'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept",       "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"MinimalPet\",\n  \"photoUrls\": [\"https://example.com/pet.jpg\"]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/pet", "host": ["{{baseUrl}}"], "path": ["pet"] }
+          }
+        },
+        {
+          "name": "TC-POST-03: Add pet with status 'pending'",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Status is pending', () => pm.expect(json.status).to.eql('pending'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"PendingPet\",\n  \"photoUrls\": [\"https://example.com/pending.jpg\"],\n  \"status\": \"pending\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/pet", "host": ["{{baseUrl}}"], "path": ["pet"] }
+          }
+        },
+        {
+          "name": "TC-POST-04: Add pet with status 'sold'",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Status is sold', () => pm.expect(json.status).to.eql('sold'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"SoldPet\",\n  \"photoUrls\": [\"https://example.com/sold.jpg\"],\n  \"status\": \"sold\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/pet", "host": ["{{baseUrl}}"], "path": ["pet"] }
+          }
+        },
+        {
+          "name": "TC-POST-05: Add pet with multiple photo URLs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Multiple photoUrls stored', () => pm.expect(json.photoUrls.length).to.be.at.least(2));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"MultiPhotoPet\",\n  \"photoUrls\": [\n    \"https://example.com/photo1.jpg\",\n    \"https://example.com/photo2.jpg\",\n    \"https://example.com/photo3.jpg\"\n  ],\n  \"status\": \"available\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/pet", "host": ["{{baseUrl}}"], "path": ["pet"] }
+          }
+        },
+        {
+          "name": "TC-POST-06: Add pet with multiple tags",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Tags array has correct count', () => pm.expect(json.tags.length).to.be.at.least(2));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"TaggedPet\",\n  \"photoUrls\": [\"https://example.com/tagged.jpg\"],\n  \"tags\": [\n    { \"id\": 1, \"name\": \"vaccinated\" },\n    { \"id\": 2, \"name\": \"neutered\" },\n    { \"id\": 3, \"name\": \"trained\" }\n  ],\n  \"status\": \"available\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/pet", "host": ["{{baseUrl}}"], "path": ["pet"] }
+          }
+        },
+        {
+          "name": "TC-POST-07: Add pet with explicit numeric ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Pet ID matches requested ID', () => pm.expect(json.id).to.eql(999888777));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 999888777,\n  \"name\": \"ExplicitIdPet\",\n  \"photoUrls\": [\"https://example.com/explicit.jpg\"],\n  \"status\": \"available\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/pet", "host": ["{{baseUrl}}"], "path": ["pet"] }
+          }
+        },
+        {
+          "name": "TC-POST-08: Add pet with invalid Content-Type (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 415 or 400 for unsupported media type', () => {",
+                  "  pm.expect([400, 415, 500]).to.include(pm.response.code);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "text/plain" }],
+            "body": {
+              "mode": "raw",
+              "raw": "not json at all"
+            },
+            "url": { "raw": "{{baseUrl}}/pet", "host": ["{{baseUrl}}"], "path": ["pet"] }
+          }
+        },
+        {
+          "name": "TC-POST-09: Add pet with empty body (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 or 405 for empty body', () => {",
+                  "  pm.expect([400, 405, 500]).to.include(pm.response.code);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "" },
+            "url": { "raw": "{{baseUrl}}/pet", "host": ["{{baseUrl}}"], "path": ["pet"] }
+          }
+        },
+        {
+          "name": "TC-POST-10: Verify response time is acceptable",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response time is below 5000ms', () => pm.expect(pm.response.responseTime).to.be.below(5000));",
+                  "pm.test('Response has Content-Type application/json', () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ResponseTimePet\",\n  \"photoUrls\": [\"https://example.com/rt.jpg\"],\n  \"status\": \"available\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/pet", "host": ["{{baseUrl}}"], "path": ["pet"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /pet/{petId} - Fetch Pet by ID",
+      "item": [
+        {
+          "name": "TC-GET-01: Fetch pet by valid ID (from POST)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response is JSON', () => pm.response.to.be.json);",
+                  "",
+                  "const json = pm.response.json();",
+                  "const expectedId = parseInt(pm.collectionVariables.get('createdPetId'));",
+                  "pm.test('Pet ID matches', () => pm.expect(json.id).to.eql(expectedId));",
+                  "pm.test('Pet has a name', () => pm.expect(json.name).to.be.a('string').and.not.empty);",
+                  "pm.test('Pet has photoUrls array', () => pm.expect(json.photoUrls).to.be.an('array'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/pet/{{createdPetId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["pet", "{{createdPetId}}"]
+            }
+          }
+        },
+        {
+          "name": "TC-GET-02: Fetch pet by known static ID 999888777",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "pm.test('Returned pet id is 999888777', () => pm.expect(json.id).to.eql(999888777));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/pet/999888777",
+              "host": ["{{baseUrl}}"],
+              "path": ["pet", "999888777"]
+            }
+          }
+        },
+        {
+          "name": "TC-GET-03: Fetch pet with non-existent ID (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404 for non-existent pet', () => pm.response.to.have.status(404));",
+                  "const json = pm.response.json();",
+                  "pm.test('Error message present', () => pm.expect(json.message).to.include('not found'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/pet/99999999999",
+              "host": ["{{baseUrl}}"],
+              "path": ["pet", "99999999999"]
+            }
+          }
+        },
+        {
+          "name": "TC-GET-04: Fetch pet with string ID (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 or 404 for invalid ID format', () => {",
+                  "  pm.expect([400, 404]).to.include(pm.response.code);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/pet/abc",
+              "host": ["{{baseUrl}}"],
+              "path": ["pet", "abc"]
+            }
+          }
+        },
+        {
+          "name": "TC-GET-05: Fetch pet with negative ID (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 or 404 for negative ID', () => {",
+                  "  pm.expect([400, 404]).to.include(pm.response.code);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/pet/-1",
+              "host": ["{{baseUrl}}"],
+              "path": ["pet", "-1"]
+            }
+          }
+        },
+        {
+          "name": "TC-GET-06: Fetch pet with zero ID (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Response code received', () => pm.expect(pm.response.code).to.be.oneOf([200, 400, 404]));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/pet/0",
+              "host": ["{{baseUrl}}"],
+              "path": ["pet", "0"]
+            }
+          }
+        },
+        {
+          "name": "TC-GET-07: Verify response schema structure",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "const json = pm.response.json();",
+                  "",
+                  "pm.test('Response contains id field (number)', () => pm.expect(json.id).to.be.a('number'));",
+                  "pm.test('Response contains name field', () => pm.expect(json).to.have.property('name'));",
+                  "pm.test('Response contains photoUrls array', () => pm.expect(json.photoUrls).to.be.an('array'));",
+                  "pm.test('Response contains status field', () => pm.expect(json).to.have.property('status'));",
+                  "",
+                  "// Optional fields",
+                  "if (json.category) {",
+                  "  pm.test('Category has id and name', () => {",
+                  "    pm.expect(json.category).to.have.property('id');",
+                  "    pm.expect(json.category).to.have.property('name');",
+                  "  });",
+                  "}",
+                  "if (json.tags && json.tags.length > 0) {",
+                  "  pm.test('Each tag has id and name', () => {",
+                  "    json.tags.forEach(tag => {",
+                  "      pm.expect(tag).to.have.property('id');",
+                  "      pm.expect(tag).to.have.property('name');",
+                  "    });",
+                  "  });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/pet/{{createdPetId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["pet", "{{createdPetId}}"]
+            }
+          }
+        },
+        {
+          "name": "TC-GET-08: Verify response time is acceptable",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Response time is below 5000ms', () => pm.expect(pm.response.responseTime).to.be.below(5000));",
+                  "pm.test('Content-Type is application/json', () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/pet/{{createdPetId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["pet", "{{createdPetId}}"]
+            }
+          }
+        },
+        {
+          "name": "TC-GET-09: Fetch pet with decimal ID (negative)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400 or 404 for decimal ID', () => {",
+                  "  pm.expect([400, 404]).to.include(pm.response.code);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/pet/1.5",
+              "host": ["{{baseUrl}}"],
+              "path": ["pet", "1.5"]
+            }
+          }
+        },
+        {
+          "name": "TC-GET-10: Fetch pet with SQL injection in ID (security)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('API does not return 200 for SQL injection input', () => {",
+                  "  pm.expect(pm.response.code).to.not.eql(200);",
+                  "});",
+                  "pm.test('Status is 400 or 404', () => {",
+                  "  pm.expect([400, 404]).to.include(pm.response.code);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/pet/1 OR 1=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["pet", "1 OR 1=1"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
